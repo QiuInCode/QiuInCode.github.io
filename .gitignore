@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Local private ops notes & deployment archives (never push to public repo)
+DEPLOY.local.md
+*.local.md
+*.tar.gz
+
+# Local env & OS junk
+.DS_Store
+.env
+.env.*
+*.log
+npm-debug.log*

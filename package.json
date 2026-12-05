@@ -1,0 +1,19 @@
+{
+  "name": "qiuincode-github-io",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "QiuInCode personal studio website & app showcase for Flippop Isles and Shanheji.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "verify:legal": "node scripts/verify-legal.mjs",
+    "check": "npm run build && npm run verify:legal"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
