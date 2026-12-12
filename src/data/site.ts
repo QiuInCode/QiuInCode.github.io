@@ -1,4 +1,4 @@
-import type { NoteItem, Project, StudioProject, WorkProject } from '../types';
+import type { NoteItem, Project, WorkProject } from '../types';
 
 export const siteConfig = {
   brand: 'QiuInCode',
@@ -7,7 +7,7 @@ export const siteConfig = {
     en: 'QiuInCode · Indie Games, Apps & Open Source',
   },
   siteDescription: {
-    zh: '独立开发者 QiuInCode 的作品集。玩立体重力解谜《翻转消消乐》，用《山河纪》离线读历史地图与诗词，或用开源工具 QA Skill Forge 为代码仓库生成测试技能。这里也记录正在开发的新项目。',
+    zh: '独立开发者 QiuInCode 的作品集。玩立体重力解谜《翻转消消乐》，用《山河纪》离线读历史地图与诗词，或用开源工具 QA Skill Forge 为代码仓库生成测试技能。也欢迎阅读我的独立开发手记。',
     en: 'Explore QiuInCode’s indie projects, including Flippop Isles, a 3D gravity puzzle, Shanheji, an offline atlas of Chinese history and poetry, and QA Skill Forge, an open-source testing tool for coding agents.',
   },
   primaryEmail: 'fangqiuuu123@gmail.com',
@@ -16,10 +16,12 @@ export const siteConfig = {
   lastUpdated: '2026-12-12',
 };
 
-export const works: WorkProject[] = [
+// Only approved public material belongs in this repository.
+const entries: Project[] = [
   {
     id: 'flippop',
     slug: 'flippop-isles',
+    visibility: 'public',
     kind: 'app',
     name: { zh: '翻转消消乐', en: 'Flippop Isles' },
     category: { zh: '3D 立体消除解谜', en: '3D Gravity Puzzle' },
@@ -211,6 +213,7 @@ export const works: WorkProject[] = [
   {
     id: 'shanheji',
     slug: 'shanheji',
+    visibility: 'public',
     kind: 'app',
     name: { zh: '山河纪', en: 'Shanheji' },
     category: { zh: '离线历史地图与文学阅读', en: 'Historical Atlas & Literature' },
@@ -402,13 +405,10 @@ export const works: WorkProject[] = [
       },
     },
   },
-];
-
-const developing = { zh: '开发中', en: 'In development' };
-const studioProjects: StudioProject[] = [
   {
     id: 'qa-skill-forge',
     slug: 'qa-skill-forge',
+    visibility: 'public',
     kind: 'open-source',
     name: { zh: 'QA Skill Forge', en: 'QA Skill Forge' },
     category: { zh: '开发工具', en: 'Developer tool' },
@@ -439,177 +439,10 @@ const studioProjects: StudioProject[] = [
       },
     ],
   },
-  {
-    id: 'pixel-city',
-    slug: 'pixel-city-chronicles',
-    kind: 'development',
-    name: { zh: '晴屿 · 像素城记 3D', en: 'Pixel City Chronicles 3D' },
-    category: { zh: '城市建造', en: 'City builder' },
-    status: developing,
-    platforms: ['iPhone', 'iPad'],
-    icon: '/media/pixel-city.webp',
-    tagline: {
-      zh: '铺路、通水电，用桥梁和轮渡把七座小岛连成一座城。',
-      en: 'Build roads and utilities, then connect seven islands with bridges and ferries.',
-    },
-    summary: {
-      zh: '从海边的一小片空地开工。转动微缩岛屿，选好第一条街道的位置，慢慢为新搬来的居民安排住房、工作和出行。',
-      en: 'Start on a small plot beside the sea. Turn the miniature island, place your first street and plan homes, jobs and transport for the people who move in.',
-    },
-    highlights: [
-      {
-        zh: '旋转和缩放 3D 岛屿，在街区和全城视角之间切换。',
-        en: 'Rotate and zoom from a neighborhood to the whole 3D island.',
-      },
-      {
-        zh: '把居民来信当作线索，找出城市里缺水、缺电或出行不便的地方。',
-        en: 'Use letters from residents to spot gaps in utilities and transport.',
-      },
-    ],
-  },
-  {
-    id: 'cozy-crumbs',
-    slug: 'cozy-crumbs',
-    kind: 'development',
-    name: { zh: '暖暖小街', en: 'Cozy Crumbs' },
-    category: { zh: '合并经营', en: 'Merge game' },
-    status: developing,
-    platforms: ['Mobile'],
-    icon: '/media/cozy-crumbs.webp',
-    tagline: {
-      zh: '合并食材，烤出邻居点的甜点，一间店一间店地修复海边小镇。',
-      en: 'Merge ingredients, bake for neighbors and restore a seaside town one shop at a time.',
-    },
-    summary: {
-      zh: '在海边接手一家小小的烘焙店。读一读今天的订单，在棋盘上凑齐食材，等第一炉面包出炉，就有机会认识新邻居。',
-      en: 'Take over a little seaside bakery. Read today’s orders, piece together ingredients on the board and meet the neighbors as the first batch comes out of the oven.',
-    },
-    highlights: [
-      {
-        zh: '从简单的食材开始，一步步合成更复杂的甜点。',
-        en: 'Combine simple ingredients into increasingly elaborate treats.',
-      },
-      {
-        zh: '完成常客的订单，把收益带回小街，修复沿街的店铺。',
-        en: 'Use the proceeds from orders to restore shops along the street.',
-      },
-    ],
-  },
-  {
-    id: 'what-if-chronicle',
-    slug: 'what-if-chronicle',
-    kind: 'development',
-    name: { zh: '如果历史有如果', en: 'What-If Chronicle' },
-    category: { zh: '策略卡牌', en: 'Strategy cards' },
-    status: developing,
-    platforms: ['iPhone'],
-    icon: '/media/chronicle.webp',
-    tagline: {
-      zh: '如果古罗马有了蒸汽机？用一手牌改写四个时代的历史。',
-      en: 'What if Rome had steam engines? Change four eras of history with a hand of cards.',
-    },
-    summary: {
-      zh: '在一条共享的时间线上，出牌的先后顺序会改变后来发生的事。把一项发明提前几个世纪，看看它会引出怎样的连锁反应。',
-      en: 'Card order matters on a shared timeline. Introduce an invention centuries early and see which later events it sets in motion.',
-    },
-    highlights: [
-      {
-        zh: '跨越四个时代组合卡牌，利用事件之间的因果关系。',
-        en: 'Combine cards from four eras by following links between historical events.',
-      },
-      {
-        zh: '在每次闯关中尝试不同的出牌顺序，找出新的组合。',
-        en: 'Discover new combinations by changing the order of play from run to run.',
-      },
-    ],
-  },
-  {
-    id: 'eat-less',
-    slug: 'eat-less',
-    kind: 'development',
-    name: { zh: '住口', en: 'EatLess' },
-    category: { zh: '生活习惯', en: 'Daily habits' },
-    status: developing,
-    platforms: ['iPhone', 'Apple Watch'],
-    icon: '/media/eat-less.webp',
-    tagline: {
-      zh: '自定义饭点提醒，餐后抬腕记录饱腹感。',
-      en: 'Set mealtime reminders in your own words and log fullness from your wrist.',
-    },
-    summary: {
-      zh: '从每天最容易匆忙吃完的那一餐开始。提前在手机上写好想对自己说的话，饭点到了看看手表，吃完再回想一下身体的感受。',
-      en: 'Start with the meal you tend to rush. Write a note to yourself on iPhone, see it at mealtime and pause afterward to check how you feel.',
-    },
-    highlights: [
-      {
-        zh: '按自己的作息安排用餐提醒，自定义提醒文案。',
-        en: 'Schedule prompts around your routine with a message of your choice.',
-      },
-      {
-        zh: '通过 Apple Watch 记录一餐后的饱腹感。',
-        en: 'Record a quick check-in on Apple Watch after a meal.',
-      },
-    ],
-  },
-  {
-    id: 'chainpulse',
-    slug: 'chainpulse',
-    kind: 'development',
-    name: { zh: '链脉', en: 'ChainPulse' },
-    category: { zh: '数据可视化', en: 'Data visualization' },
-    status: developing,
-    platforms: ['Web'],
-    tagline: {
-      zh: '沿着供应链和股权图谱探索企业关系，点开连线查阅公开来源。',
-      en: 'Trace company connections through supply chains and ownership links to public sources.',
-    },
-    summary: {
-      zh: '从一家企业出发，沿着图谱追踪上下游。把关系和出处放在一起，方便读者回到原始资料核对信息。',
-      en: 'Start with a company and trace its suppliers and customers. Each relationship sits alongside its sources so readers can verify the evidence.',
-    },
-    highlights: [
-      {
-        zh: '用不同的连线区分供应关系和股权关系。',
-        en: 'Distinguish supply relationships from ownership ties.',
-      },
-      {
-        zh: '基于公开信息聚合估算，不构成事实认定或投资建议。',
-        en: 'Estimates draw on public sources and should not be treated as established facts or investment advice.',
-      },
-    ],
-  },
-  {
-    id: 'omni-media-workbench',
-    slug: 'omni-media-workbench',
-    kind: 'development',
-    name: { zh: 'Omni Media Workbench', en: 'Omni Media Workbench' },
-    category: { zh: '创作工具', en: 'Creator tool' },
-    status: developing,
-    platforms: ['Local'],
-    tagline: {
-      zh: '用一份原稿准备多种尺寸的图文和视频，逐一预览后再发布。',
-      en: 'Turn one draft into images and videos in different formats, ready for review.',
-    },
-    summary: {
-      zh: '一套给独立创作者用的本地工具。围绕同一份原稿准备各平台需要的图文和视频，在交付前集中检查不同画幅下的内容。',
-      en: 'A local workspace for solo creators. Prepare images and videos for multiple platforms from one source, then review the results side by side.',
-    },
-    highlights: [
-      {
-        zh: '复用原稿，减少在不同画幅间反复排版的时间。',
-        en: 'Reuse source material across different aspect ratios.',
-      },
-      {
-        zh: '保留待审核的草稿，发布前检查每个版本。',
-        en: 'Keep drafts for manual review before publication.',
-      },
-    ],
-  },
 ];
 
-export const projects: Project[] = [...works, ...studioProjects];
-export const released = projects.filter((p) => p.kind !== 'development');
-export const inDevelopment = projects.filter((p) => p.kind === 'development');
+export const projects = entries.filter((entry) => entry.visibility === 'public');
+export const works = projects.filter((project): project is WorkProject => project.kind === 'app');
 
 export const notes: NoteItem[] = [
   {

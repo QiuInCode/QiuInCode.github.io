@@ -84,45 +84,12 @@ function terminal() {
   );
 }
 
-const graph = canvas(
-  '#235080',
-  `
-  <g stroke="#6fc2f7" stroke-width="1.4" fill="none"><path d="m47 64 20-40 51 10 10 37-81-7 43-13 28-17m-51-10 23 27 38 20"/></g>
-  ${[
-    [47, 64],
-    [67, 24],
-    [118, 34],
-    [128, 71],
-    [90, 51],
-  ]
-    .map(
-      ([x, y], i) =>
-        `<circle cx="${x}" cy="${y}" r="${i === 4 ? 12 : 7}" fill="${i === 4 ? '#ffe692' : '#7ef2e0'}" stroke="#172d5b" stroke-width="2"/>`,
-    )
-    .join('')}`,
-);
-const media = canvas(
-  '#ffa990',
-  `
-  <path fill="#5d3e68" d="M40 24h65v54H40z"/><path fill="#ffedc3" d="M43 27h59v48H43z"/>
-  <path fill="#d07ab5" d="M49 33h47v31H49z"/><circle cx="61" cy="43" r="6" fill="#ffcf73"/>
-  <path fill="#6f5f9f" d="M49 63 64 50 72 56 84 43 96 56V64H49z"/>
-  <path fill="#44395a" d="M81 16h59v51H81z"/><path fill="#8469b4" d="M84 19h53v45H84z"/>
-  <path fill="#fff0c8" d="m103 30 19 12-19 12z"/>
-  <path stroke="#42345e" stroke-width="4" stroke-dasharray="4" d="M87 23h47M87 60h47"/>`,
-);
-
 const art: Record<string, string> = {
   flippop: puzzle(),
   shanheji: atlas(),
   'qa-skill-forge': terminal(),
-  chainpulse: graph,
-  'omni-media-workbench': media,
 };
 
 export function cover(project: Project) {
-  const icon = 'icon' in project ? project.icon : undefined;
-  return `<div class="cover c-${project.id}">${
-    art[project.id] ?? `<img loading="lazy" alt="" width="120" height="120" src="${icon}"/>`
-  }</div>`;
+  return `<div class="cover">${art[project.id] ?? ''}</div>`;
 }

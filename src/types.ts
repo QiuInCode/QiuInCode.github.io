@@ -34,6 +34,7 @@ export interface AgentMetadata {
 }
 
 interface ProjectBase {
+  visibility: 'public';
   id: string;
   slug: string;
   name: LocalizedText;
@@ -60,9 +61,12 @@ export interface WorkProject extends ProjectBase {
   };
 }
 
-export type StudioProject = ProjectBase &
-  ({ kind: 'open-source'; repo: string; version: string } | { kind: 'development'; icon?: string });
-export type Project = WorkProject | StudioProject;
+export interface OpenSourceProject extends ProjectBase {
+  kind: 'open-source';
+  repo: string;
+  version: string;
+}
+export type Project = WorkProject | OpenSourceProject;
 
 export interface NoteItem {
   id: string;

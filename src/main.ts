@@ -34,6 +34,13 @@ document.querySelector<HTMLButtonElement>('.theme')!.onclick = () => {
   }
 };
 
+// Drop retired project filters from bookmarks before switching language.
+const initial = new URL(location.href);
+if (initial.searchParams.has('works')) {
+  initial.searchParams.delete('works');
+  history.replaceState(null, '', initial);
+}
+
 const groups = Array.from(document.querySelectorAll<HTMLElement>('.filters'));
 function applyFilters() {
   const params = new URLSearchParams(location.search);

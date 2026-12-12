@@ -1,8 +1,8 @@
 # QiuInCode.github.io
 
-[中文首页](https://qiuincode.github.io/) · [English](https://qiuincode.github.io/en/) · [开发中](https://qiuincode.github.io/?works=development#works) · [应用支持](https://qiuincode.github.io/#support)
+[中文首页](https://qiuincode.github.io/) · [English](https://qiuincode.github.io/en/) · [开发实验室](https://qiuincode.github.io/#lab) · [应用支持](https://qiuincode.github.io/#support)
 
-这是 QiuInCode 的个人作品集。站点用 Vite 和 TypeScript 构建，首页的像素小岛和作品封面使用手写 SVG 与应用图标。页面支持深浅色切换、按发布状态筛选、手记分类、截图缩放与键盘浏览。
+这是 QiuInCode 的个人作品集。站点用 Vite 和 TypeScript 构建，首页的像素小岛和作品封面使用手写 SVG 与应用图标。页面支持深浅色切换、手记分类、截图缩放与键盘浏览。
 
 ## 作品与内容
 
@@ -12,9 +12,9 @@
 | [山河纪 · Shanheji](https://qiuincode.github.io/apps/shanheji.html) | [App Store](https://apps.apple.com/app/id6831505724) |
 | [QA Skill Forge](https://qiuincode.github.io/apps/qa-skill-forge.html) | [GitHub 开源预览](https://github.com/QiuInCode/qa-skill-forge) |
 
-开发中的项目包括晴屿 · 像素城记 3D、暖暖小街、如果历史有如果、住口、链脉和 Omni Media Workbench。站点只展示项目介绍，不提供未发布版本的安装地址。商店价格和可用性因地区而异。
+开发实验室只介绍研究方向。未公开项目的名称、介绍、素材和链接请保存在各自的私有仓库中。商店价格和可用性因地区而异。
 
-产品介绍、版本、平台、公开链接、常见问题和手记维护在 [src/data/site.ts](./src/data/site.ts)。更新项目时核对商店或公开仓库，调整类型和版本，更新 `lastUpdated`，并同步修改 [校验清单](./scripts/verify-legal.mjs) 中预期的分类。维护页面布局和像素插画请从 [src/components](./src/components/) 开始。
+只有已同意公开的作品才能加入 [项目清单](./src/data/site.ts)，每项必须显式标记 `visibility: 'public'`。发布前核对商店或开源仓库链接、版本和 `lastUpdated`，同步更新 [发布检查](./scripts/verify-legal.mjs) 中的公开路径与媒体清单。维护页面布局和像素插画请从 [src/components](./src/components/) 开始。
 
 ## 搜索和 AI 访问
 
@@ -22,7 +22,7 @@
 
 - [llms.txt](https://qiuincode.github.io/llms.txt) 提供中英双语项目摘要、状态和链接。
 - [llms-full.txt](https://qiuincode.github.io/llms-full.txt) 补充功能说明、适用范围、使用限制与问答。
-- [products.json](https://qiuincode.github.io/products.json) 按 `launchedProducts` 和 `incubatingProjects` 区分发布状态，`kind` 区分应用、开源工具和开发项目。
+- [products.json](https://qiuincode.github.io/products.json) 仅列出已发布作品，`kind` 区分应用与开源工具。
 - [robots.txt](https://qiuincode.github.io/robots.txt) 允许公开抓取并指向 [sitemap.xml](https://qiuincode.github.io/sitemap.xml)。
 - [生成器](./src/seo/agentSeo.ts) 为各语言输出 canonical、hreflang、Open Graph 和 Schema.org JSON-LD，应用问答与可见正文共用数据。
 

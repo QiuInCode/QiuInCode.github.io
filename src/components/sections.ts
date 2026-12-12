@@ -1,4 +1,4 @@
-import { inDevelopment, notes, projects, released, siteConfig, works } from '../data/site';
+import { notes, projects, siteConfig, works } from '../data/site';
 import type { Lang, Project, WorkProject } from '../types';
 import { esc, resolveShotSrc } from './helpers';
 import { icons } from './icons';
@@ -17,7 +17,6 @@ const labels = {
     about: '关于我',
     support: '应用支持',
     released: '已发布',
-    development: '开发中',
     all: '全部',
   },
   en: {
@@ -27,7 +26,6 @@ const labels = {
     about: 'About',
     support: 'Support',
     released: 'Released',
-    development: 'In development',
     all: 'All',
   },
 };
@@ -84,47 +82,49 @@ function intro(lang: Lang) {
   </section>`;
 }
 
-function filters(choices: [string, string, number?][], label: string) {
+function filters(choices: [string, string][], label: string) {
   return `<div class="filters" role="group" aria-label="${label}">${choices
     .map(
-      ([value, text, n]) =>
-        `<button data-filter="${value}" aria-pressed="${value === 'all'}">${text}${n === undefined ? '' : ` <small>${n}</small>`}</button>`,
+      ([value, text]) =>
+        `<button data-filter="${value}" aria-pressed="${value === 'all'}">${text}</button>`,
     )
     .join('')}</div>`;
 }
 
 function projectCard(p: Project, lang: Lang) {
-  const status = p.kind === 'development' ? 'development' : 'released';
   const url = route(lang, p);
-  return `<article class="project" data-group="${status}" id="work-${p.id}">
-    <div class="art">${cover(p)}<span class="badge ${status}">${labels[lang][status]}</span></div>
+  return `<article class="project" id="work-${p.id}">
+    <div class="art">${cover(p)}<span class="badge">${p.kind === 'app' ? labels[lang].released : p.status[lang]}</span></div>
     <div class="card-body">
       <h3><a href="${url}">${esc(p.name[lang])} ${icons.arrowUpRight}</a></h3>
       <p>${esc(p.tagline[lang])}</p>
       <div class="card-foot"><span>${esc(p.category[lang])}</span>${
         p.kind === 'app'
           ? `<a href="${p.links.appStoreUrl}" target="_blank" rel="noopener">${icons.apple}App Store</a>`
-          : p.kind === 'open-source'
-            ? `<a href="${p.repo}" target="_blank" rel="noopener">${icons.github}GitHub</a>`
-            : `<span>${p.platforms.join(' · ')}</span>`
+          : `<a href="${p.repo}" target="_blank" rel="noopener">${icons.github}GitHub</a>`
       }</div>
     </div></article>`;
 }
 
 function collection(lang: Lang) {
-  const l = labels[lang];
+  const zh = lang === 'zh';
   return `<section class="block wrap" id="works" aria-labelledby="gallery">
-    <div class="section-head"><h2 id="gallery">${folder}${lang === 'zh' ? '我的作品' : 'My projects'}</h2>
-    ${filters(
-      [
-        ['all', l.all, projects.length],
-        ['released', l.released, released.length],
-        ['development', l.development, inDevelopment.length],
-      ],
-      l.works,
-    )}</div>
-    <div class="grid" aria-live="polite">${projects.map((p) => projectCard(p, lang)).join('')}</div>
-    </section>`;
+    <div class="section-head"><h2 id="gallery">${folder}${zh ? '我的作品' : 'My projects'}</h2></div>
+    <div class="grid">${projects.map((p) => projectCard(p, lang)).join('')}</div>
+    <aside class="lab" id="lab">
+      <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#263854" d="M10 2h12v3h-2v8h2v3h2v3h2v3h2v6h-2v2H6v-2H4v-6h2v-3h2v-3h2v-3h2V5h-2z"/>
+        <path fill="#dcf6ff" d="M14 5h4v10h2v3h2v3h2v3h2v3H6v-3h2v-3h2v-3h2v-3h2z"/>
+        <path fill="#42c7a7" d="M10 20h12v2h2v2h2v3H6v-3h2v-2h2z"/>
+        <path fill="white" d="M10 24h2v2h-2zm7-3h2v2h-2z"/>
+        <path fill="#ffac35" d="M25 5h2v2h2v2h-2v2h-2V9h-2V7h2z"/>
+      </svg>
+      <div><h3>${zh ? '开发实验室' : 'In the lab'}</h3>
+      <p>${zh
+        ? '最近在探索模拟经营游戏、个人效率工具和 AI 辅助创作。等作品准备好了，再来这里和大家见面。'
+        : 'I’m exploring simulation games, personal productivity and creative uses of AI. I’ll share new work here when it’s ready.'}</p></div>
+    </aside>
+  </section>`;
 }
 
 function journal(lang: Lang) {
@@ -232,12 +232,10 @@ export function renderDetail(lang: Lang, p: Project) {
         ${
           p.kind === 'app'
             ? `<a class="btn primary" href="${p.links.appStoreUrl}">${icons.apple} ${zh ? '前往 App Store' : 'View on App Store'} ${icons.arrowUpRight}</a>`
-            : p.kind === 'open-source'
-              ? `<a class="btn primary" href="${p.repo}">${icons.github} ${zh ? '在 GitHub 查看' : 'View on GitHub'} ${icons.arrowUpRight}</a>`
-              : `<span class="dev-note">${zh ? '项目仍在开发中，尚未公开发布。' : 'In development, with no public release yet.'}</span>`
+            : `<a class="btn primary" href="${p.repo}">${icons.github} ${zh ? '在 GitHub 查看' : 'View on GitHub'} ${icons.arrowUpRight}</a>`
         }
       </div>${cover(p)}</div>
-      <section class="reading"><h2>${zh ? (p.kind === 'development' ? '设计方向' : '主要功能') : p.kind === 'development' ? 'What I’m building' : 'Highlights'}</h2>
+      <section class="reading"><h2>${zh ? '主要功能' : 'Highlights'}</h2>
         <ul>${p.highlights.map((h) => `<li>${esc(h[lang])}</li>`).join('')}</ul>
       </section>
       ${p.kind === 'app' ? appDetails(p, lang) : ''}

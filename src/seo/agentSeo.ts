@@ -1,6 +1,6 @@
 import { esc, resolveShotSrc } from '../components/helpers';
 import { renderPageShell, renderDetail, route } from '../components/sections';
-import { inDevelopment, projects, released, siteConfig as site } from '../data/site';
+import { projects, siteConfig as site } from '../data/site';
 import type { Lang, Project } from '../types';
 
 const base = site.siteUrl;
@@ -48,7 +48,6 @@ function entity(p: Project, lang: Lang) {
     creativeWorkStatus: p.status[lang],
     ...('icon' in p && p.icon ? { image: absolute(p.icon) } : {}),
   };
-  if (p.kind === 'development') return { ...main, '@type': 'CreativeWork', genre: p.category[lang] };
   if (p.kind === 'open-source')
     return {
       ...main,
@@ -99,33 +98,21 @@ function structured({ lang, project: p }: Page) {
       dateModified: site.lastUpdated,
       mainEntity: p
         ? { '@id': url('zh', p) + '#project' }
-        : [{ '@id': canonical + '#released' }, { '@id': canonical + '#development' }],
+        : { '@id': canonical + '#released' },
     },
   ];
   if (!p) {
-    for (const [id, list] of [
-      ['released', released],
-      ['development', inDevelopment],
-    ] as const) {
-      graph.push({
-        '@type': 'ItemList',
-        '@id': canonical + '#' + id,
-        name:
-          id === 'released'
-            ? lang === 'zh'
-              ? '已发布'
-              : 'Released'
-            : lang === 'zh'
-              ? '开发中'
-              : 'In development',
-        numberOfItems: list.length,
-        itemListElement: list.map((item, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          item: entity(item, lang),
-        })),
-      });
-    }
+    graph.push({
+      '@type': 'ItemList',
+      '@id': canonical + '#released',
+      name: lang === 'zh' ? '已发布' : 'Released',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((item, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: entity(item, lang),
+      })),
+    });
   } else {
     graph.push(entity(p, lang), {
       '@type': 'BreadcrumbList',
@@ -188,7 +175,7 @@ function catalogEntry(p: Project) {
     name: p.name,
     kind: p.kind,
     status: p.status,
-    releaseStatus: p.kind === 'development' ? 'in-development' : 'released',
+    releaseStatus: 'released',
     url: url('zh', p),
     englishUrl: url('en', p),
     category: p.category,
@@ -198,7 +185,6 @@ function catalogEntry(p: Project) {
     highlights: p.highlights,
     ...('icon' in p && p.icon ? { iconUrl: absolute(p.icon) } : {}),
   };
-  if (p.kind === 'development') return common;
   if (p.kind === 'open-source') return { ...common, version: p.version, links: { repository: p.repo } };
   return {
     ...common,
@@ -233,8 +219,7 @@ function catalog() {
           productsJson: absolute('/products.json'),
           sitemapXml: absolute('/sitemap.xml'),
         },
-        launchedProducts: released.map(catalogEntry),
-        incubatingProjects: inDevelopment.map(catalogEntry),
+        launchedProducts: projects.map(catalogEntry),
       },
       null,
       2,
@@ -299,9 +284,7 @@ function reference(full: boolean) {
     );
   }
   lines.push('## 已发布 / Released', '');
-  released.forEach(describe);
-  lines.push('', '## 开发中 / In development — no public releases', '');
-  inDevelopment.forEach(describe);
+  projects.forEach(describe);
   lines.push(
     '',
     '## Resources',

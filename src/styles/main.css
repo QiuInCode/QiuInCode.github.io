@@ -376,11 +376,6 @@ h2 svg {
   border-radius: 22px;
   transition: background 0.16s;
 }
-.filters small {
-  font: 600 13px var(--mono);
-  opacity: 0.78;
-  margin-left: 2px;
-}
 .filters button:hover {
   background: var(--stroke);
 }
@@ -423,31 +418,40 @@ h2 svg {
   overflow: hidden;
   display: grid;
   place-items: center;
-  background:
-    radial-gradient(#fff9 1.3px, transparent 1.5px) 0 0 / 19px 19px,
-    var(--tile, #c3efe8);
 }
 .cover svg {
   height: 100%;
   width: 100%;
 }
-.cover img {
-  width: 31%;
-  height: auto;
-  border-radius: 23%;
-  box-shadow:
-    0 7px 0 #22386323,
-    0 10px 25px #22386329;
-  transform: rotate(-7deg);
+.lab {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 28px;
+  padding: 22px 26px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--sky) 55%, var(--paper));
 }
-.c-cozy-crumbs {
-  --tile: #ffce96;
+.lab svg {
+  width: 42px;
+  height: 42px;
 }
-.c-what-if-chronicle {
-  --tile: #cebefb;
+.lab p {
+  margin-top: 6px;
+  line-height: 1.7;
+  font-size: 15px;
+  color: var(--text);
 }
-.c-eat-less {
-  --tile: #fabcb4;
+@media (max-width: 600px) {
+  .lab {
+    padding: 18px;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .lab svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 .badge {
   position: absolute;
@@ -471,9 +475,6 @@ h2 svg {
   height: 7px;
   border-radius: 50%;
   background: #11a570;
-}
-.badge.development:before {
-  background: #ed8b1e;
 }
 .card-body {
   padding: 20px 22px 18px;
@@ -648,8 +649,7 @@ footer {
   padding-block: 38px 68px;
 }
 .back,
-.platforms,
-.dev-note {
+.platforms {
   font-size: 15px;
   color: var(--muted);
 }
@@ -992,9 +992,6 @@ body:has(dialog[open]) {
     min-height: 37px;
     font-size: 14px;
   }
-  .filters small {
-    font-size: 12px;
-  }
   .note summary {
     gap: 8px;
     flex-wrap: wrap;
@@ -1085,9 +1082,6 @@ body:has(dialog[open]) {
     max-width: 285px;
     margin: auto;
     text-wrap: balance;
-  }
-  .filters small {
-    margin-left: 0;
   }
 }
 
