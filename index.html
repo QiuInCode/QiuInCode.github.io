@@ -3,47 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="QiuInCode 独立开发者个人网站与作品集：翻转消消乐（Flippop Isles）、山河纪（Shanheji）、孵化项目、AI 科普笔记与应用支持中心。"
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="QiuInCode — 独立应用与游戏作品集" />
-    <meta
-      property="og:description"
-      content="翻转消消乐（Flippop Isles）与山河纪（Shanheji）开发者主页，记录独立开发、孵化实验与 AI 科普。"
-    />
-    <meta property="og:url" content="https://qiuincode.github.io/" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>QiuInCode — 独立作品与工作室</title>
+    <meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131d32" media="(prefers-color-scheme: dark)" />
+    <!--PAGE_HEAD-->
     <script>
-      (function () {
-        try {
-          var savedTheme = localStorage.getItem('qiu-theme');
-          var prefersDark =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : prefersDark ? 'dark' : 'light';
-          document.documentElement.dataset.theme = theme;
-
-          var savedLang = localStorage.getItem('qiu-lang');
-          var navLang = (navigator.language || '').toLowerCase();
-          var lang =
-            savedLang === 'zh' || savedLang === 'en'
-              ? savedLang
-              : navLang.startsWith('zh')
-                ? 'zh'
-                : 'zh';
-          document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        } catch (e) {
-          document.documentElement.dataset.theme = 'light';
-        }
-      })();
+      try {
+        const saved = localStorage.getItem('qiu-theme');
+        document.documentElement.dataset.theme = ['dark', 'light'].includes(saved)
+          ? saved
+          : matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      } catch {}
     </script>
   </head>
-  <body>
-    <div id="app"></div>
+  <body id="home">
+    <!--PAGE_BODY-->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

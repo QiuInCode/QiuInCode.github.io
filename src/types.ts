@@ -1,64 +1,72 @@
 export type Lang = 'zh' | 'en';
-export type Theme = 'light' | 'dark';
-
-export interface LocalizedText {
-  zh: string;
-  en: string;
-}
+export type LocalizedText = Record<Lang, string>;
 
 export interface ScreenshotItem {
   id: string;
   label: LocalizedText;
   caption: LocalizedText;
-  src: string | { zh: string; en: string };
+  src: string | LocalizedText;
 }
 
-export interface StatItem {
-  value: LocalizedText;
-  label: LocalizedText;
+export interface FaqItem {
+  question: LocalizedText;
+  answer: LocalizedText;
 }
 
-export interface WorkProject {
-  id: 'flippop' | 'shanheji';
-  accentClass: 'accent-flippop' | 'accent-shanheji';
+export interface AgentMetadata {
+  schemaType: 'VideoGame' | 'MobileApplication';
+  applicationCategory: string;
+  genre?: string[];
+  operatingSystems: string[];
+  bundleIds: string[];
+  languages: string[];
+  offlineCapable: boolean;
+  accountRequired: boolean;
+  hasBannerOrInterstitialAds: boolean;
+  priceCurrency: string;
+  basePrice: string;
+  monetization: LocalizedText;
+  privacySummary: LocalizedText;
+  bestFor: LocalizedText[];
+  notFor: LocalizedText[];
+  keywords: Record<Lang, string[]>;
+  faqs: FaqItem[];
+}
+
+interface ProjectBase {
+  id: string;
+  slug: string;
   name: LocalizedText;
-  secondaryName: string;
   category: LocalizedText;
   status: LocalizedText;
-  version: string;
   platforms: string[];
-  icon: string;
   tagline: LocalizedText;
   summary: LocalizedText;
   highlights: LocalizedText[];
-  stats: StatItem[];
+}
+
+export interface WorkProject extends ProjectBase {
+  kind: 'app';
+  icon: string;
+  version: string;
+  stats: { value: LocalizedText; label: LocalizedText }[];
   screenshots: ScreenshotItem[];
+  agentMeta: AgentMetadata;
   links: {
-    /** 填写正式 App Store 链接后将自动显示“在 App Store 下载”主按钮 */
-    appStoreUrl?: string;
-    /** 填写正式 Google Play 链接后将自动显示 Google Play 按钮 */
+    appStoreUrl: string;
     googlePlayUrl?: string;
-    privacy: { zh: string; en: string; external?: boolean };
-    support: { zh: string; en: string; external?: boolean };
+    privacy: LocalizedText;
+    support: LocalizedText;
   };
 }
 
-export interface LabProject {
-  id: string;
-  name: LocalizedText;
-  subtitle: LocalizedText;
-  stage: LocalizedText;
-  platforms: string;
-  description: LocalizedText;
-  tags: LocalizedText[];
-  emblem: 'city' | 'bakery' | 'cards';
-}
-
-export type NoteCategory = 'all' | 'ai' | 'dev';
+export type StudioProject = ProjectBase &
+  ({ kind: 'open-source'; repo: string; version: string } | { kind: 'development'; icon?: string });
+export type Project = WorkProject | StudioProject;
 
 export interface NoteItem {
   id: string;
-  category: Exclude<NoteCategory, 'all'>;
+  category: 'ai' | 'dev';
   categoryLabel: LocalizedText;
   date: LocalizedText;
   status: LocalizedText;
@@ -66,32 +74,4 @@ export interface NoteItem {
   excerpt: LocalizedText;
   outline: LocalizedText[];
   url?: string;
-}
-
-export interface LegalAppEntry {
-  id: string;
-  name: LocalizedText;
-  icon: string;
-  operator: string;
-  email: string;
-  bundleSummary: string;
-  links: Array<{
-    label: LocalizedText;
-    href: string;
-    external?: boolean;
-  }>;
-}
-
-export interface SocialItem {
-  id: string;
-  name: LocalizedText;
-  handle: LocalizedText;
-  description: LocalizedText;
-  href?: string;
-  icon: 'github' | 'mail' | 'youtube' | 'x' | 'xiaohongshu' | 'video';
-}
-
-export interface CraftPrinciple {
-  title: LocalizedText;
-  body: LocalizedText;
 }

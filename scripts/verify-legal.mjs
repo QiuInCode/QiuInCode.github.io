@@ -1,56 +1,138 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const rootDir = process.cwd();
-const distDir = resolve(rootDir, 'dist');
-const siteDataPath = resolve(rootDir, 'src/data/site.ts');
-
-const requiredFiles = [
-  'index.html',
+const root = resolve(process.env.SITE_OUT_DIR || 'dist');
+const base = 'https://qiuincode.github.io';
+const file = (path) => resolve(root, path.replace(/^\//, '') + (path.endsWith('/') ? 'index.html' : ''));
+function read(path) {
+  const text = readFileSync(file(path), 'utf8');
+  assert.ok(text.length || path === '.nojekyll', `Empty output: ${path}`);
+  return text;
+}
+for (const path of [
   '.nojekyll',
-  'favicon.svg',
   'app-ads.txt',
   'privacy.html',
   'privacy-en.html',
   'support.html',
   'support-en.html',
-];
-
-// Automatically extract every /media/* and root /*.html path referenced in src/data/site.ts
-const siteSource = readFileSync(siteDataPath, 'utf8');
-const referencedAssets = new Set();
-for (const match of siteSource.matchAll(/['"](\/(?:media\/[^'"]+|[a-z0-9-]+\.(?:html|txt)))['"]/g)) {
-  referencedAssets.add(match[1].replace(/^\//, ''));
+]) {
+  assert.equal(read(path), readFileSync('public/' + path, 'utf8'), 'Changed compliance file: ' + path);
 }
-
-const allToVerify = Array.from(new Set([...requiredFiles, ...referencedAssets]));
-const missing = [];
-
-for (const rel of allToVerify) {
-  const full = resolve(distDir, rel);
-  const allowEmpty = rel === '.nojekyll';
-  if (!existsSync(full) || (!allowEmpty && statSync(full).size === 0)) {
-    missing.push(rel);
+assert.match(read('app-ads.txt'), /pub-9480875669355585/);
+const robots = read('robots.txt');
+for (const bot of [
+  '*',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Googlebot',
+  'Bingbot',
+]) {
+  assert.ok(robots.includes(`User-agent: ${bot}\nAllow: /`), bot);
+}
+assert.ok(robots.includes(`Sitemap: ${base}/sitemap.xml`));
+const sitemap = read('sitemap.xml');
+const locations = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (m) => m[1]);
+assert.equal(new Set(locations).size, locations.length);
+for (const href of locations) {
+  const u = new URL(href);
+  assert.equal(u.origin, base);
+  read(u.pathname);
+}
+const documents = [read('llms.txt'), read('llms-full.txt')];
+const catalog = JSON.parse(read('products.json'));
+const live = catalog.launchedProducts;
+const dev = catalog.incubatingProjects;
+const all = [...live, ...dev];
+assert.deepEqual(live.map((p) => p.slug).sort(), ['flippop-isles', 'qa-skill-forge', 'shanheji']);
+assert.deepEqual(dev.map((p) => p.slug).sort(), [
+  'chainpulse',
+  'cozy-crumbs',
+  'eat-less',
+  'omni-media-workbench',
+  'pixel-city-chronicles',
+  'what-if-chronicle',
+]);
+assert.ok(live.every((p) => p.releaseStatus === 'released' && p.links));
+assert.ok(dev.every((p) => p.releaseStatus === 'in-development' && !p.links));
+const home = { zh: '/', en: '/en/' };
+const checked = new Set();
+function checkPage(path, lang, alternates) {
+  const html = read(path);
+  const url = base + path;
+  assert.ok(locations.includes(url), url);
+  assert.ok(html.includes(`<html lang="${lang === 'zh' ? 'zh-CN' : 'en'}"`), url);
+  assert.ok(html.includes(`rel="canonical" href="${url}"`), url);
+  assert.ok(html.includes(`hreflang="zh-CN" href="${base + alternates.zh}"`), url);
+  assert.ok(html.includes(`hreflang="en" href="${base + alternates.en}"`), url);
+  const preview = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  assert.ok(preview && statSync(file(new URL(preview).pathname)).size > 0);
+  assert.match(html, /<title>[^<]+<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]+"/);
+  assert.match(html, /<script [^>]*src="\/assets\/[^"]+\.js"/);
+  assert.match(html, /<link [^>]*href="\/assets\/[^"]+\.css"/);
+  assert.doesNotMatch(html, /PAGE_BODY|PAGE_HEAD|\/Users\/|\/Volumes\/|localhost|127\.0\.0\.1|\/src\/main/);
+  for (const [, ref] of html.matchAll(/(?:src|href)="(\/[^"]+)"/g)) {
+    const local = new URL(ref, base).pathname;
+    assert.ok(statSync(file(local)).size > 0, local);
+  }
+  for (const doc of ['llms.txt', 'llms-full.txt', 'products.json'])
+    assert.ok(html.includes(`href="/${doc}"`));
+  const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  const graph = JSON.parse(json)['@graph'];
+  assert.ok(graph.some((g) => g['@type'] === 'Person' && g.name === 'QiuInCode'));
+  assert.ok(graph.some((g) => g['@id'] === url + '#page'));
+  checked.add(path);
+  return { body: html.split('<body')[1], graph };
+}
+for (const lang of ['zh', 'en']) {
+  const { body, graph } = checkPage(home[lang], lang, home);
+  assert.match(body, /<h1/);
+  const lists = graph.filter((g) => g['@type'] === 'ItemList');
+  assert.deepEqual(
+    lists.map((l) => l.itemListElement.length),
+    [live.length, dev.length],
+  );
+  for (const p of all) {
+    const routes = { zh: `/apps/${p.slug}.html`, en: `/en/apps/${p.slug}.html` };
+    const path = routes[lang];
+    const href = base + path;
+    assert.equal(lang === 'zh' ? p.url : p.englishUrl, href);
+    assert.ok(body.includes(`href="${path}"`) && body.includes(p.name[lang]), href);
+    assert.ok(
+      documents.every((doc) => doc.includes(href) && doc.includes(p.name[lang])),
+      href,
+    );
+    const list = lists[p.kind === 'development' ? 1 : 0];
+    assert.ok(
+      list.itemListElement.some((i) => i.item.url === href && i.item.name === p.name[lang]),
+      href,
+    );
+    const page = checkPage(path, lang, routes);
+    assert.ok(page.body.includes(`<h1>${p.name[lang]}</h1>`), href);
+    assert.ok(page.body.includes(p.status[lang]), href);
+    const item = page.graph.find((g) => g['@id'] === p.url + '#project');
+    assert.equal(item.url, href);
+    if (p.kind === 'app') {
+      assert.match(p.links.appStoreUrl, /^https:\/\/apps\.apple\.com\/app\/id\d+$/);
+      assert.ok(page.body.includes(p.links.appStoreUrl));
+      assert.ok(page.body.includes(p.bundleIds[0]));
+      assert.equal(item.offers.price, p.basePrice);
+      assert.equal(item.isAccessibleForFree, Number(p.basePrice) === 0);
+      const faq = page.graph.find((g) => g['@type'] === 'FAQPage');
+      assert.equal(faq.mainEntity.length, p.faqs.length);
+      for (const f of faq.mainEntity) assert.ok(page.body.includes(f.name), f.name);
+    } else if (p.kind === 'open-source') {
+      assert.equal(item.codeRepository, p.links.repository);
+      assert.ok(page.body.includes(p.links.repository));
+    } else {
+      assert.ok(!item.offers && !item.installUrl && !item.codeRepository);
+    }
   }
 }
-
-if (missing.length > 0) {
-  console.error('Missing or empty required build artifacts:', missing.join(', '));
-  process.exit(1);
-}
-
-const appAds = readFileSync(resolve(distDir, 'app-ads.txt'), 'utf8').trim();
-if (!appAds.includes('pub-9480875669355585')) {
-  console.error('app-ads.txt missing expected AdMob publisher ID pub-9480875669355585');
-  process.exit(1);
-}
-
-const builtHtml = readFileSync(resolve(distDir, 'index.html'), 'utf8');
-if (!builtHtml.includes('/assets/') || !builtHtml.includes('id="app"')) {
-  console.error('dist/index.html missing expected Vite bundle mount or asset links');
-  process.exit(1);
-}
-
 console.log(
-  `Verified ${allToVerify.length} dist artifacts (${referencedAssets.size} referenced from site.ts), app-ads.txt, and built index.html OK.`,
+  `Verified ${checked.size} static pages, ${locations.length} sitemap entries, ${live.length} released + ${dev.length} in development, internal assets, JSON-LD, agent indexes, robots and compliance files.`,
 );

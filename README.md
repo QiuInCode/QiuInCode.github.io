@@ -1,57 +1,50 @@
 # QiuInCode.github.io
 
-QiuInCode 个人网站与独立作品展示主站，采用 **Vite + TypeScript** 与极简 Apple 独立开发者视觉语言构建，支持 **中英双语切换**、**浅/深色外观** 与 **Titanium iPhone 实机截图展示**，同时完整兼容现有根域名合规路径与 `app-ads.txt`。
+[中文首页](https://qiuincode.github.io/) · [English](https://qiuincode.github.io/en/) · [开发中](https://qiuincode.github.io/?works=development#works) · [应用支持](https://qiuincode.github.io/#support)
 
-- **在线主站（GitHub Pages）**：https://qiuincode.github.io/
-- **独立云主机镜像（HTTPS）**：https://fangqiu.duckdns.org/
+这是 QiuInCode 的个人作品集。站点用 Vite 和 TypeScript 构建，首页的像素小岛和作品封面使用手写 SVG 与应用图标。页面支持深浅色切换、按发布状态筛选、手记分类、截图缩放与键盘浏览。
 
----
+## 作品与内容
 
-## 核心栏目
+| 已发布 | 公开入口 |
+| --- | --- |
+| [翻转消消乐 · Flippop Isles](https://qiuincode.github.io/apps/flippop-isles.html) | [App Store](https://apps.apple.com/app/id6831534972) |
+| [山河纪 · Shanheji](https://qiuincode.github.io/apps/shanheji.html) | [App Store](https://apps.apple.com/app/id6831505724) |
+| [QA Skill Forge](https://qiuincode.github.io/apps/qa-skill-forge.html) | [GitHub 开源预览](https://github.com/QiuInCode/qa-skill-forge) |
 
-- **作品展示（Works）**：展示当前已上线的两款原生作品——**《翻转消消乐 / Flippop Isles》** 与 **《山河纪 / Shanheji》**，内置 Titanium iPhone 实机样机、分屏切换标签、全屏截图灯箱，且切换中英语言时会自动联动切换实机截图。
-- **孵化中（In the Lab）**：预告迭代中的三款实验方向（`晴屿 · 像素城记 3D`、`Cozy Crumbs`、`如果历史有如果`）。
-- **AI 科普与随笔（Notes & AI）**：支持按「全部 / AI 科普 / 独立开发」筛选，内置内容提纲弹窗，便于后续挂载文章或视频合集。
-- **关于我（About）**：工作室理念与创作原则。
-- **应用支持与合规中心（Support & Legal Hub）**：聚合两款已上线应用的隐私政策、技术支持与根路径 `/app-ads.txt`。
-- **联系与社媒（Contact & Socials）**：一键复制邮箱、GitHub 与预留的小红书 / YouTube / X / 抖音·视频号入口。
+开发中的项目包括晴屿 · 像素城记 3D、暖暖小街、如果历史有如果、住口、链脉和 Omni Media Workbench。站点只展示项目介绍，不提供未发布版本的安装地址。商店价格和可用性因地区而异。
 
----
+产品介绍、版本、平台、公开链接、常见问题和手记维护在 [src/data/site.ts](./src/data/site.ts)。更新项目时核对商店或公开仓库，调整类型和版本，更新 `lastUpdated`，并同步修改 [校验清单](./scripts/verify-legal.mjs) 中预期的分类。维护页面布局和像素插画请从 [src/components](./src/components/) 开始。
+
+## 搜索和 AI 访问
+
+构建时从同一份内容生成中文和英文首页、每个项目的双语独立页面，以及下列索引。所有页面正文与导航均可直接读取，无需执行 JavaScript。
+
+- [llms.txt](https://qiuincode.github.io/llms.txt) 提供中英双语项目摘要、状态和链接。
+- [llms-full.txt](https://qiuincode.github.io/llms-full.txt) 补充功能说明、适用范围、使用限制与问答。
+- [products.json](https://qiuincode.github.io/products.json) 按 `launchedProducts` 和 `incubatingProjects` 区分发布状态，`kind` 区分应用、开源工具和开发项目。
+- [robots.txt](https://qiuincode.github.io/robots.txt) 允许公开抓取并指向 [sitemap.xml](https://qiuincode.github.io/sitemap.xml)。
+- [生成器](./src/seo/agentSeo.ts) 为各语言输出 canonical、hreflang、Open Graph 和 Schema.org JSON-LD，应用问答与可见正文共用数据。
 
 ## 本地开发与校验
 
-```bash
-npm install
-npm run dev        # 启动本地开发服务（默认 http://127.0.0.1:5173/）
-npm run check      # 执行 tsc --noEmit + vite build + 根合规路径与媒体资产校验
-npm run preview    # 本地预览 dist/ 生产构建（默认 http://127.0.0.1:4173/）
+```sh
+npm ci
+npm run dev
+npm run check
+npm run preview
 ```
 
-### 内容维护入口
+`npm run check` 执行类型检查、生产构建和静态校验。校验覆盖项目分类、页面正文、语言互链、结构化数据、索引和合规文件。默认输出到 `dist/`。可用 `SITE_OUT_DIR` 为本地构建、预览和校验指定同一个专用输出目录。要清空专用目录后重建，可在确认没有其他使用者后执行 `npm run build -- --emptyOutDir`。
 
-所有页面文案、作品数据、商店链接、孵化项目、随笔与社媒账号集中在单一配置文件 [`src/data/site.ts`](./src/data/site.ts)：
+## 发布与合规
 
-- **补充 App Store / Google Play 正式直链**：在 `works` 对应项填入 `links.appStoreUrl` / `links.googlePlayUrl`，卡片主按钮将自动切换为官方样式的商店下载按钮。
-- **启用社媒主页**：在 `socials` 对应项填入 `href` 并更新 `handle`，卡片会自动由「即将公布」切换为可点击外链。
-- **发布新随笔或视频链接**：在 `notes` 数组新增条目并填写 `url`（未填 `url` 时展示内置提纲弹窗）。
+推送到 `main` 后，[GitHub Actions](./.github/workflows/deploy.yml) 构建并校验 `dist/`，成功后发布至 [GitHub Pages 主站](https://qiuincode.github.io/)。独立云主机镜像采用单独的发布流程。
 
----
-
-## 根路径合规页与 GitHub Pages 部署
-
-### 合规路径保护
-`public/` 保留以下根路径文件，构建时会原样输出至 `dist/` 根目录，确保 App Store / Google Play 与 AdMob 核验零中断：
-
-- `/app-ads.txt`（Google AdMob 发布商校验）
-- `/privacy.html`、`/privacy-en.html`、`/support.html`、`/support-en.html`（《翻转消消乐 / Flippop Isles》最新双语隐私与支持页）
-- `/.nojekyll`
-
-> 《山河纪 / Shanheji》的隐私与支持页直接链接至独立项目页 `https://qiuincode.github.io/shanheji-privacy/`，避免在本仓库创建同名子目录引发 GitHub Pages 路由冲突。
-
-### GitHub Actions 自动部署
-仓库内置 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)。在 GitHub 仓库 **Settings → Pages → Source** 选择 **GitHub Actions** 后，每次推送 `main` 分支都会自动执行 `npm run build`、`npm run verify:legal` 并将 `dist/` 发布到 `https://qiuincode.github.io/`。
+`public/` 下的 `app-ads.txt`、`privacy.html`、`privacy-en.html`、`support.html`、`support-en.html` 与 `.nojekyll` 必须原样输出。《山河纪》的支持与隐私说明由[独立站点](https://qiuincode.github.io/shanheji-privacy/) 提供，注意避免同名目录冲突。
 
 ---
+
 
 ## 云服务器独立部署架构与运维说明（脱敏参考）
 
@@ -161,6 +154,4 @@ server {
 
 1. **关注外部 IPv4 稳定性（临时 IP 提醒）**：若云主机外部 IPv4 仍为临时 IP，实例持续运行时不会变化；但若日后关机或重启，建议在云控制台将外部 IPv4 升级为**静态 IP**，或在重启后前往 DuckDNS 更新 `fangqiu.duckdns.org` 的 A 记录（如未来改用独立顶级域名，如 `.dev` / `.com`，配合 Cloudflare 代理可进一步隐藏源站 IP 并提供全球 CDN 加速）。
 2. **证书自动续期抽检**：Certbot 证书每 90 天有效期、到期前 30 天自动续期；可在上线后择机运行一次 `sudo certbot renew --dry-run` 确认 deploy hook 正常重载 Nginx。
-3. **双站同步与内容完善**：
-   - 编辑 `src/data/site.ts` 补全《翻转消消乐》和《山河纪》的正式 App Store / Google Play 链接以及社媒账号后，推送 `main` 会自动更新 GitHub Pages（`https://qiuincode.github.io/`），同时按上方步骤覆盖 `/var/www/fangqiu` 即可同步云主机版本。
-   - 若未来需要只更新一次即可双站生效，也可在 GitHub Actions 或云主机侧增加自动同步脚本。
+3. **双站同步**。GitHub Pages 部署完成后，若要同步独立镜像，按上述独立部署流程核对同一版本。

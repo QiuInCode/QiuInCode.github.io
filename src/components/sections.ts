@@ -1,680 +1,247 @@
-import {
-  craftPrinciples,
-  labProjects,
-  legalApps,
-  notes,
-  siteConfig,
-  socials,
-  works,
-} from '../data/site';
-import type { Lang, NoteCategory, Theme, WorkProject } from '../types';
-import { esc, multiline, resolveShotSrc, t } from './helpers';
+import { inDevelopment, notes, projects, released, siteConfig, works } from '../data/site';
+import type { Lang, Project, WorkProject } from '../types';
+import { esc, resolveShotSrc } from './helpers';
 import { icons } from './icons';
+import { island } from './island';
+import { cover } from './covers';
 
-export interface RenderState {
-  lang: Lang;
-  theme: Theme;
-  activeShots: Record<WorkProject['id'], number>;
-  noteFilter: NoteCategory;
-  mobileMenuOpen: boolean;
-  copiedEmail: boolean;
+export function route(lang: Lang, p?: Project) {
+  return (lang === 'en' ? '/en/' : '/') + (p ? `apps/${p.slug}.html` : '');
 }
 
-export function renderHeader(state: RenderState): string {
-  const { lang, theme, mobileMenuOpen } = state;
-  const nav = siteConfig.nav;
-  const navItems: Array<{ href: string; label: string }> = [
-    { href: '#works', label: t(nav.works, lang) },
-    { href: '#lab', label: t(nav.lab, lang) },
-    { href: '#notes', label: t(nav.notes, lang) },
-    { href: '#about', label: t(nav.about, lang) },
-    { href: '#support', label: t(nav.support, lang) },
-    { href: '#contact', label: t(nav.contact, lang) },
-  ];
+const labels = {
+  zh: {
+    home: '首页',
+    works: '作品',
+    notes: '手记',
+    about: '关于我',
+    support: '应用支持',
+    released: '已发布',
+    development: '开发中',
+    all: '全部',
+  },
+  en: {
+    home: 'Home',
+    works: 'Projects',
+    notes: 'Notes',
+    about: 'About',
+    support: 'Support',
+    released: 'Released',
+    development: 'In development',
+    all: 'All',
+  },
+};
+const logo = `<img src="/favicon.svg" width="34" height="34" alt="">QiuInCode`;
+const globe = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4.2" ry="9.3"/><path d="M3 12h18"/></svg>`;
+const folder = `<svg viewBox="0 0 24 21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#293755" d="M1 2h9v1h2v2h10v2h1v12h-1v1H1v-1H0V3h1z"/><path fill="#ec9d36" d="M2 4h7v1h2v2h10v10H2z"/><path fill="#ffda64" d="M2 10h10V8h9v10H2z"/><path fill="#fff3a1" d="M2 10h10v1H2zm10-2h9v1h-9z"/></svg>`;
 
-  return `
-    <header class="site-header">
-      <div class="container header-inner">
-        <a class="brand-mark" href="#top" aria-label="${esc(siteConfig.brand)}">
-          <span class="brand-glyph" aria-hidden="true">Q</span>
-          <span class="brand-name">${esc(siteConfig.brand)}</span>
+function header(lang: Lang, p?: Project) {
+  const zh = lang === 'zh';
+  const l = labels[lang];
+  const home = p ? route(lang) : '';
+  const other = zh ? 'en' : 'zh';
+  return `<a class="skip" href="#main">${zh ? '跳到正文' : 'Skip to content'}</a>
+    <header class="site-header"><div class="wrap bar">
+      <a class="brand" href="${route(lang)}">${logo}</a>
+      <nav id="navigation" aria-label="${zh ? '主导航' : 'Main'}">
+        ${(['home', 'works', 'notes', 'about', 'support'] as const)
+          .map(
+            (id) =>
+              `<a href="${home}#${id}" ${id === (p ? 'works' : 'home') ? 'aria-current="location"' : ''}>${l[id]}</a>`,
+          )
+          .join('')}
+      </nav>
+      <div class="controls">
+        <a class="locale" hreflang="${other}" lang="${other}" href="${route(other, p)}" aria-label="${zh ? 'English' : '简体中文'}">${globe}${zh ? 'EN' : '中文'}</a>
+        <button class="theme" aria-label="${zh ? '切换深浅色' : 'Switch theme'}">${icons.moon}${icons.sun}</button>
+        <button class="menu" aria-expanded="false" aria-controls="navigation" aria-label="${zh ? '导航菜单' : 'Menu'}">${icons.menu}${icons.close}</button>
+      </div>
+    </div></header>`;
+}
+
+function footer(lang: Lang) {
+  return `<footer><div class="wrap foot">
+    <span>© 2026 QiuInCode</span>
+    <div><a href="/llms.txt">llms.txt</a><a href="/llms-full.txt">llms-full.txt</a><a href="/products.json">products.json</a><a href="/sitemap.xml">${lang === 'zh' ? '站点地图' : 'Sitemap'}</a></div>
+    <a href="#home">${lang === 'zh' ? '回到顶部' : 'Back to top'} ↑</a>
+  </div></footer>`;
+}
+
+function intro(lang: Lang) {
+  const zh = lang === 'zh';
+  return `<section class="hero" aria-labelledby="intro">
+    <div class="clouds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="wrap horizon">
+      <div class="greeting">
+        <p class="kicker"><span aria-hidden="true">&lt;/&gt;</span> INDIE DEVELOPER</p>
+        <h1 id="intro">${zh ? '你好，我是' : 'Hi, I’m'} <span>Qiu<span class="cursor"></span></span></h1>
+        <p class="intro-text">${zh ? '一名喜欢做游戏、写应用的独立开发者。<br>这里也有我写的开源工具和开发手记。' : 'I’m an indie developer making playful games,<br> useful apps and open-source tools.'}</p>
+        <div class="actions"><a href="#works" class="btn primary">${zh ? '浏览作品' : 'Explore projects'} ${icons.arrowDown}</a>
+        <a class="btn" href="${siteConfig.githubUrl}" target="_blank" rel="noopener">${icons.github} GitHub</a></div>
+      </div>
+      ${island()}
+    </div>
+  </section>`;
+}
+
+function filters(choices: [string, string, number?][], label: string) {
+  return `<div class="filters" role="group" aria-label="${label}">${choices
+    .map(
+      ([value, text, n]) =>
+        `<button data-filter="${value}" aria-pressed="${value === 'all'}">${text}${n === undefined ? '' : ` <small>${n}</small>`}</button>`,
+    )
+    .join('')}</div>`;
+}
+
+function projectCard(p: Project, lang: Lang) {
+  const status = p.kind === 'development' ? 'development' : 'released';
+  const url = route(lang, p);
+  return `<article class="project" data-group="${status}" id="work-${p.id}">
+    <div class="art">${cover(p)}<span class="badge ${status}">${labels[lang][status]}</span></div>
+    <div class="card-body">
+      <h3><a href="${url}">${esc(p.name[lang])} ${icons.arrowUpRight}</a></h3>
+      <p>${esc(p.tagline[lang])}</p>
+      <div class="card-foot"><span>${esc(p.category[lang])}</span>${
+        p.kind === 'app'
+          ? `<a href="${p.links.appStoreUrl}" target="_blank" rel="noopener">${icons.apple}App Store</a>`
+          : p.kind === 'open-source'
+            ? `<a href="${p.repo}" target="_blank" rel="noopener">${icons.github}GitHub</a>`
+            : `<span>${p.platforms.join(' · ')}</span>`
+      }</div>
+    </div></article>`;
+}
+
+function collection(lang: Lang) {
+  const l = labels[lang];
+  return `<section class="block wrap" id="works" aria-labelledby="gallery">
+    <div class="section-head"><h2 id="gallery">${folder}${lang === 'zh' ? '我的作品' : 'My projects'}</h2>
+    ${filters(
+      [
+        ['all', l.all, projects.length],
+        ['released', l.released, released.length],
+        ['development', l.development, inDevelopment.length],
+      ],
+      l.works,
+    )}</div>
+    <div class="grid" aria-live="polite">${projects.map((p) => projectCard(p, lang)).join('')}</div>
+    </section>`;
+}
+
+function journal(lang: Lang) {
+  const zh = lang === 'zh';
+  return `<section class="block wrap" id="notes">
+    <div class="section-head"><h2>${zh ? '开发手记' : 'Field notes'}</h2>
+    ${filters(
+      [
+        ['all', labels[lang].all],
+        ['ai', zh ? 'AI 科普' : 'AI'],
+        ['dev', zh ? '独立开发' : 'Development'],
+      ],
+      labels[lang].notes,
+    )}</div>
+    ${notes
+      .map(
+        (note) => `<details class="note" data-group="${note.category}">
+      <summary><span>${note.date[lang]}</span><strong>${esc(note.title[lang])}</strong>${icons.chevronRight}</summary>
+      <div><small>${note.categoryLabel[lang]} · ${note.status[lang]}</small>
+        <p>${esc(note.excerpt[lang])}</p>
+        <ul>${note.outline.map((item) => `<li>${esc(item[lang])}</li>`).join('')}</ul>
+        ${note.url ? `<a href="${esc(note.url)}">${zh ? '阅读全文' : 'Read more'} ↗</a>` : ''}
+      </div>
+    </details>`,
+      )
+      .join('')}</section>`;
+}
+
+function about(lang: Lang) {
+  const zh = lang === 'zh';
+  return `<div class="wrap info">
+    <section id="about"><h2>${labels[lang].about}</h2>
+    <p>${
+      zh
+        ? '我是 Qiu，也用 QiuInCode 这个名字写代码。我喜欢琢磨那些反复用得到的小细节，比如翻转方块时的手感，或是读完一首诗后，能不能顺手在地图上找到诗人当时所在的城市。'
+        : 'I’m Qiu, also known as QiuInCode. I care about small details, like the feel of a tumbling puzzle or the ease of finding a poet’s city on a map right after reading a verse.'
+    }</p>
+    <div class="contact" id="contact"><a href="mailto:${siteConfig.primaryEmail}">${icons.mail}${siteConfig.primaryEmail}</a>
+    <button class="copy" title="${zh ? '复制邮箱' : 'Copy email'}" aria-label="${zh ? '复制邮箱' : 'Copy email'}">${icons.copy}</button><span role="status"></span></div>
+    </section>
+    <section id="support"><h2>${labels[lang].support}</h2>
+      ${works
+        .map(
+          (w) => `<div class="support-row">
+        <img src="${w.icon}" alt="" width="32" height="32" loading="lazy">
+        <strong>${w.name[lang]}</strong><a href="${w.links.support[lang]}">${zh ? '技术支持' : 'Help'}</a>
+        <a href="${w.links.privacy[lang]}">${zh ? '隐私政策' : 'Privacy'}</a>
+      </div>`,
+        )
+        .join('')}
+      <a class="ads" href="/app-ads.txt">app-ads.txt ↗</a>
+    </section>
+  </div>`;
+}
+
+export function renderPageShell(lang: Lang) {
+  return `${header(lang)}<main id="main">${intro(lang)}${collection(lang)}${journal(lang)}${about(lang)}</main>${footer(lang)}`;
+}
+
+function appDetails(p: WorkProject, lang: Lang) {
+  const zh = lang === 'zh';
+  const m = p.agentMeta;
+  return `<section class="reading">
+    <h2>${zh ? '实机截图' : 'Screenshots'}</h2>
+    <div class="shots">${p.screenshots
+      .map(
+        (shot) => `
+      <figure>
+        <a class="shot" href="${resolveShotSrc(shot, lang)}">
+          <img src="${resolveShotSrc(shot, lang)}" alt="${esc(shot.label[lang])}">${icons.expand}
         </a>
-
-        <nav class="desktop-nav" aria-label="Primary">
-          ${navItems
-            .map((item) => `<a class="nav-link" href="${item.href}">${esc(item.label)}</a>`)
-            .join('')}
-        </nav>
-
-        <div class="header-controls">
-          <div class="lang-switch" role="group" aria-label="${esc(t(siteConfig.ui.switchLangLabel, lang))}">
-            <button
-              type="button"
-              class="lang-btn ${lang === 'zh' ? 'is-active' : ''}"
-              data-action="set-lang"
-              data-lang="zh"
-              aria-pressed="${lang === 'zh'}"
-            >中文</button>
-            <button
-              type="button"
-              class="lang-btn ${lang === 'en' ? 'is-active' : ''}"
-              data-action="set-lang"
-              data-lang="en"
-              aria-pressed="${lang === 'en'}"
-            >EN</button>
-          </div>
-
-          <button
-            type="button"
-            class="icon-btn"
-            data-action="toggle-theme"
-            aria-label="${esc(t(siteConfig.ui.switchThemeLabel, lang))}"
-            title="${esc(t(siteConfig.ui.switchThemeLabel, lang))}"
-          >
-            ${theme === 'dark' ? icons.sun : icons.moon}
-          </button>
-
-          <button
-            type="button"
-            class="icon-btn mobile-menu-btn"
-            data-action="toggle-menu"
-            aria-expanded="${mobileMenuOpen}"
-            aria-label="Menu"
-          >
-            ${mobileMenuOpen ? icons.close : icons.menu}
-          </button>
-        </div>
-      </div>
-
-      ${
-        mobileMenuOpen
-          ? `<nav class="mobile-drawer" aria-label="Mobile Navigation">
-              <div class="container mobile-drawer-inner">
-                ${navItems
-                  .map(
-                    (item) =>
-                      `<a class="mobile-nav-link" href="${item.href}" data-action="close-menu">${esc(item.label)}</a>`,
-                  )
-                  .join('')}
-              </div>
-            </nav>`
-          : ''
-      }
-    </header>
-  `;
+        <figcaption>${esc(shot.caption[lang])}</figcaption>
+      </figure>`,
+      )
+      .join('')}
+    </div>
+    <dialog aria-label="${zh ? '查看截图' : 'Screenshot viewer'}"><div class="viewer">
+      <button data-close aria-label="${zh ? '关闭' : 'Close'}">${icons.close}</button>
+      <button data-prev aria-label="${zh ? '上一张' : 'Previous'}">${icons.chevronLeft}</button>
+      <figure><img alt=""><figcaption aria-live="polite"></figcaption></figure>
+      <button data-next aria-label="${zh ? '下一张' : 'Next'}">${icons.chevronRight}</button>
+    </div></dialog>
+    <h2>${zh ? '版本与隐私' : 'Version and privacy'}</h2>
+    <p>${esc(m.monetization[lang])}</p><p>${esc(m.privacySummary[lang])}</p>
+    <p>${p.version} · ${m.operatingSystems.join(' / ')} · ${m.bundleIds.join(' / ')}</p>
+    <div class="actions"><a class="btn" href="${p.links.support[lang]}">${zh ? '技术支持' : 'Support'}</a>
+    <a class="btn" href="${p.links.privacy[lang]}">${zh ? '隐私政策' : 'Privacy policy'}</a></div>
+    <h2 id="faq">${zh ? '常见问题' : 'Frequently asked questions'}</h2>
+    ${m.faqs.map((q) => `<details class="note"><summary><strong>${esc(q.question[lang])}</strong>${icons.chevronRight}</summary><p>${esc(q.answer[lang])}</p></details>`).join('')}
+  </section>`;
 }
 
-export function renderHero(state: RenderState): string {
-  const { lang } = state;
-  const hero = siteConfig.hero;
-
-  return `
-    <section id="top" class="hero-section">
-      <div class="container hero-inner">
-        <div class="hero-copy reveal">
-          <p class="eyebrow">${esc(t(hero.eyebrow, lang))}</p>
-          <h1 class="hero-title">${multiline(t(hero.title, lang))}</h1>
-          <p class="hero-subtitle">${esc(t(hero.subtitle, lang))}</p>
-
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#works">
-              <span>${esc(t(hero.primaryCta, lang))}</span>
-              <span class="btn-icon">${icons.arrowDown}</span>
-            </a>
-            <a class="btn btn-secondary" href="#about">
-              <span>${esc(t(hero.secondaryCta, lang))}</span>
-            </a>
-          </div>
-        </div>
-
-        <div class="hero-dock reveal" style="--reveal-delay: 80ms;">
-          <span class="dock-caption">${esc(t(hero.dockLabel, lang))}</span>
-          <div class="dock-apps">
-            ${works
-              .map(
-                (work) => `
-                  <a class="dock-app-card" href="#work-${work.id}">
-                    <img
-                      class="app-icon app-icon-sm"
-                      src="${work.icon}"
-                      alt="${esc(t(work.name, lang))}"
-                      width="56"
-                      height="56"
-                    />
-                    <div class="dock-app-meta">
-                      <span class="dock-app-name">${esc(t(work.name, lang))}</span>
-                      <span class="dock-app-cat">${esc(t(work.category, lang))}</span>
-                    </div>
-                    <span class="dock-app-arrow">${icons.arrowUpRight}</span>
-                  </a>
-                `,
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-function renderWorkCard(work: WorkProject, state: RenderState, index: number): string {
-  const { lang } = state;
-  const activeIndex = state.activeShots[work.id] ?? 0;
-  const activeShot = work.screenshots[activeIndex] ?? work.screenshots[0];
-  const activeSrc = resolveShotSrc(activeShot, lang);
-  const privacyHref = work.links.privacy[lang];
-  const supportHref = work.links.support[lang];
-  const externalAttrs = work.links.privacy.external ? ' target="_blank" rel="noopener noreferrer"' : '';
-  const supportExternalAttrs = work.links.support.external
-    ? ' target="_blank" rel="noopener noreferrer"'
-    : '';
-  const isReversed = index % 2 === 1;
-
-  return `
-    <article
-      id="work-${work.id}"
-      class="work-stage ${work.accentClass} ${isReversed ? 'is-reversed' : ''} reveal"
-    >
-      <div class="work-info">
-        <div class="work-header">
-          <img
-            class="app-icon app-icon-lg"
-            src="${work.icon}"
-            alt="${esc(t(work.name, lang))}"
-            width="76"
-            height="76"
-          />
-          <div class="work-titles">
-            <div class="work-badge-row">
-              <span class="status-pill">
-                <span class="status-dot" aria-hidden="true"></span>
-                ${esc(t(work.status, lang))}
-              </span>
-              <span class="meta-pill">${esc(work.version)}</span>
-            </div>
-            <h3 class="work-name">${esc(t(work.name, lang))}</h3>
-            <p class="work-secondary">${esc(work.secondaryName)}</p>
-          </div>
-        </div>
-
-        <p class="work-tagline">${esc(t(work.tagline, lang))}</p>
-        <p class="work-summary">${esc(t(work.summary, lang))}</p>
-
-        <div class="work-stats" aria-label="Highlights">
-          ${work.stats
-            .map(
-              (stat) => `
-                <div class="stat-cell">
-                  <span class="stat-value">${esc(t(stat.value, lang))}</span>
-                  <span class="stat-label">${esc(t(stat.label, lang))}</span>
-                </div>
-              `,
-            )
-            .join('')}
-        </div>
-
-        <ul class="work-highlights">
-          ${work.highlights
-            .map(
-              (item) => `
-                <li>
-                  <span class="highlight-check" aria-hidden="true">${icons.check}</span>
-                  <span>${esc(t(item, lang))}</span>
-                </li>
-              `,
-            )
-            .join('')}
-        </ul>
-
-        <div class="work-platforms">
-          ${work.platforms.map((p) => `<span class="platform-chip">${esc(p)}</span>`).join('')}
-        </div>
-
-        <div class="work-actions">
-          ${
-            work.links.appStoreUrl
-              ? `<a
-                  class="btn btn-primary"
-                  href="${esc(work.links.appStoreUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span class="btn-icon">${icons.apple}</span>
-                  <span>${esc(t(siteConfig.ui.downloadAppStore, lang))}</span>
-                </a>`
-              : `<button
-                  type="button"
-                  class="btn btn-primary"
-                  data-action="open-lightbox"
-                  data-work="${work.id}"
-                  data-shot="${activeIndex}"
-                >
-                  <span class="btn-icon">${icons.expand}</span>
-                  <span>${esc(t(siteConfig.ui.previewGallery, lang))}</span>
-                </button>`
-          }
-          ${
-            work.links.googlePlayUrl
-              ? `<a
-                  class="btn btn-secondary"
-                  href="${esc(work.links.googlePlayUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>${esc(t(siteConfig.ui.downloadGooglePlay, lang))}</span>
-                  <span class="btn-icon">${icons.arrowUpRight}</span>
-                </a>`
-              : ''
-          }
-          <a class="btn btn-ghost" href="${esc(supportHref)}"${supportExternalAttrs}>
-            <span>${esc(t(siteConfig.ui.supportPage, lang))}</span>
-            <span class="btn-icon">${icons.arrowUpRight}</span>
-          </a>
-          <a class="btn btn-ghost" href="${esc(privacyHref)}"${externalAttrs}>
-            <span>${esc(t(siteConfig.ui.privacyPolicy, lang))}</span>
-            <span class="btn-icon">${icons.arrowUpRight}</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="work-showcase">
-        <div class="showcase-ambient" aria-hidden="true"></div>
-        <div class="iphone-stage">
-          <button
-            type="button"
-            class="iphone-frame"
-            data-action="open-lightbox"
-            data-work="${work.id}"
-            data-shot="${activeIndex}"
-            aria-label="${esc(t(work.name, lang))} — ${esc(t(activeShot.label, lang))} (${esc(t(siteConfig.ui.tapToZoom, lang))})"
-          >
-            <span class="iphone-side-btn btn-vol-up" aria-hidden="true"></span>
-            <span class="iphone-side-btn btn-vol-down" aria-hidden="true"></span>
-            <span class="iphone-side-btn btn-power" aria-hidden="true"></span>
-            <span class="iphone-bezel">
-              <span class="iphone-island" aria-hidden="true"></span>
-              <img
-                class="iphone-screen"
-                src="${activeSrc}"
-                alt="${esc(t(work.name, lang))} — ${esc(t(activeShot.label, lang))}"
-                loading="${index === 0 && activeIndex === 0 ? 'eager' : 'lazy'}"
-              />
-              <span class="iphone-zoom-hint" aria-hidden="true">
-                ${icons.expand}
-                <span>${esc(t(siteConfig.ui.tapToZoom, lang))}</span>
-              </span>
-            </span>
-          </button>
-        </div>
-
-        <div class="shot-controls">
-          <div class="shot-tabs" role="tablist" aria-label="${esc(t(work.name, lang))}">
-            ${work.screenshots
-              .map(
-                (shot, sIndex) => `
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected="${sIndex === activeIndex}"
-                    class="shot-tab ${sIndex === activeIndex ? 'is-active' : ''}"
-                    data-action="select-shot"
-                    data-work="${work.id}"
-                    data-shot="${sIndex}"
-                  >${esc(t(shot.label, lang))}</button>
-                `,
-              )
-              .join('')}
-          </div>
-          <p class="shot-caption">${esc(t(activeShot.caption, lang))}</p>
-        </div>
-      </div>
-    </article>
-  `;
-}
-
-export function renderWorks(state: RenderState): string {
-  const { lang } = state;
-  const meta = siteConfig.sections.works;
-
-  return `
-    <section id="works" class="section section-tinted">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-          <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-          <p class="section-subtitle">${esc(t(meta.subtitle, lang))}</p>
-        </header>
-
-        <div class="works-stack">
-          ${works.map((work, idx) => renderWorkCard(work, state, idx)).join('')}
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderLab(state: RenderState): string {
-  const { lang } = state;
-  const meta = siteConfig.sections.lab;
-
-  return `
-    <section id="lab" class="section">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-          <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-          <p class="section-subtitle">${esc(t(meta.subtitle, lang))}</p>
-        </header>
-
-        <div class="lab-grid">
-          ${labProjects
-            .map(
-              (item, idx) => `
-                <article class="bento-card lab-card reveal" style="--reveal-delay: ${idx * 70}ms;">
-                  <div class="lab-card-top">
-                    <span class="lab-emblem" aria-hidden="true">${icons[item.emblem]}</span>
-                    <span class="stage-pill">${esc(t(item.stage, lang))}</span>
-                  </div>
-                  <h3 class="lab-title">${esc(t(item.name, lang))}</h3>
-                  <p class="lab-sub">${esc(t(item.subtitle, lang))}</p>
-                  <p class="lab-desc">${esc(t(item.description, lang))}</p>
-                  <div class="lab-foot">
-                    <div class="tag-row">
-                      ${item.tags.map((tag) => `<span class="tag-pill">${esc(t(tag, lang))}</span>`).join('')}
-                    </div>
-                    <span class="lab-platforms">${esc(item.platforms)}</span>
-                  </div>
-                </article>
-              `,
-            )
-            .join('')}
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderNotes(state: RenderState): string {
-  const { lang, noteFilter } = state;
-  const meta = siteConfig.sections.notes;
-  const filtered = noteFilter === 'all' ? notes : notes.filter((n) => n.category === noteFilter);
-
-  const filters: Array<{ key: NoteCategory; label: string }> = [
-    { key: 'all', label: t(siteConfig.ui.allFilter, lang) },
-    { key: 'ai', label: t(siteConfig.ui.aiFilter, lang) },
-    { key: 'dev', label: t(siteConfig.ui.devFilter, lang) },
-  ];
-
-  return `
-    <section id="notes" class="section section-tinted">
-      <div class="container">
-        <div class="section-head-row reveal">
-          <header class="section-head">
-            <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-            <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-            <p class="section-subtitle">${esc(t(meta.subtitle, lang))}</p>
-          </header>
-
-          <div class="filter-bar" role="group" aria-label="Filter notes">
-            ${filters
-              .map(
-                (f) => `
-                  <button
-                    type="button"
-                    class="filter-pill ${noteFilter === f.key ? 'is-active' : ''}"
-                    data-action="filter-notes"
-                    data-filter="${f.key}"
-                    aria-pressed="${noteFilter === f.key}"
-                  >${esc(f.label)}</button>
-                `,
-              )
-              .join('')}
-          </div>
-        </div>
-
-        <div class="notes-grid">
-          ${filtered
-            .map(
-              (item, idx) => `
-                <article class="bento-card note-card reveal" style="--reveal-delay: ${idx * 60}ms;">
-                  <div class="note-meta">
-                    <span class="note-cat">${esc(t(item.categoryLabel, lang))}</span>
-                    <span class="note-dot" aria-hidden="true">·</span>
-                    <span class="note-date">${esc(t(item.date, lang))}</span>
-                    <span class="note-status">${esc(t(item.status, lang))}</span>
-                  </div>
-                  <h3 class="note-title">${esc(t(item.title, lang))}</h3>
-                  <p class="note-excerpt">${esc(t(item.excerpt, lang))}</p>
-                  <div class="note-footer">
-                    ${
-                      item.url
-                        ? `<a class="text-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-                            <span>${esc(t(siteConfig.ui.readOutline, lang))}</span>
-                            <span class="btn-icon">${icons.arrowUpRight}</span>
-                          </a>`
-                        : `<button
-                            type="button"
-                            class="text-link"
-                            data-action="open-note"
-                            data-note="${item.id}"
-                          >
-                            <span>${esc(t(siteConfig.ui.readOutline, lang))}</span>
-                            <span class="btn-icon">${icons.chevronRight}</span>
-                          </button>`
-                    }
-                  </div>
-                </article>
-              `,
-            )
-            .join('')}
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderAbout(state: RenderState): string {
-  const { lang } = state;
-  const meta = siteConfig.sections.about;
-
-  return `
-    <section id="about" class="section">
-      <div class="container">
-        <div class="about-layout">
-          <div class="about-copy reveal">
-            <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-            <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-            <div class="about-prose">
-              ${meta.paragraphs.map((p) => `<p>${esc(t(p, lang))}</p>`).join('')}
-            </div>
-          </div>
-
-          <div class="principles-stack">
-            ${craftPrinciples
-              .map(
-                (item, idx) => `
-                  <div class="bento-card principle-card reveal" style="--reveal-delay: ${idx * 70}ms;">
-                    <span class="principle-num">0${idx + 1}</span>
-                    <div>
-                      <h3 class="principle-title">${esc(t(item.title, lang))}</h3>
-                      <p class="principle-body">${esc(t(item.body, lang))}</p>
-                    </div>
-                  </div>
-                `,
-              )
-              .join('')}
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderLegalHub(state: RenderState): string {
-  const { lang } = state;
-  const meta = siteConfig.sections.support;
-
-  return `
-    <section id="support" class="section section-tinted">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-          <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-          <p class="section-subtitle">${esc(t(meta.subtitle, lang))}</p>
-        </header>
-
-        <div class="legal-grid">
-          ${legalApps
-            .map(
-              (app, idx) => `
-                <article class="bento-card legal-card reveal" style="--reveal-delay: ${idx * 70}ms;">
-                  <div class="legal-head">
-                    <img
-                      class="app-icon app-icon-sm"
-                      src="${app.icon}"
-                      alt="${esc(t(app.name, lang))}"
-                      width="48"
-                      height="48"
-                    />
-                    <div>
-                      <h3 class="legal-title">${esc(t(app.name, lang))}</h3>
-                      <p class="legal-bundle">${esc(app.bundleSummary)}</p>
-                    </div>
-                  </div>
-
-                  <div class="legal-links">
-                    ${app.links
-                      .map((link) => {
-                        const attrs = link.external
-                          ? ' target="_blank" rel="noopener noreferrer"'
-                          : '';
-                        return `
-                          <a class="legal-link-pill" href="${esc(link.href)}"${attrs}>
-                            <span>${esc(t(link.label, lang))}</span>
-                            <span class="btn-icon">${icons.arrowUpRight}</span>
-                          </a>
-                        `;
-                      })
-                      .join('')}
-                  </div>
-
-                  <div class="legal-meta">
-                    <span>${esc(app.operator)}</span>
-                    <a href="mailto:${esc(app.email)}">${esc(app.email)}</a>
-                  </div>
-                </article>
-              `,
-            )
-            .join('')}
-        </div>
-
-        <div class="ads-verify-bar reveal">
-          <span class="ads-verify-icon" aria-hidden="true">${icons.shield}</span>
-          <span>${esc(t(siteConfig.ui.rootAdsVerify, lang))}</span>
-          <a class="text-link" href="/app-ads.txt">
-            <span>/app-ads.txt</span>
-            <span class="btn-icon">${icons.arrowUpRight}</span>
-          </a>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderContact(state: RenderState): string {
-  const { lang, copiedEmail } = state;
-  const meta = siteConfig.sections.contact;
-
-  return `
-    <section id="contact" class="section">
-      <div class="container">
-        <header class="section-head reveal">
-          <p class="eyebrow">${esc(t(meta.eyebrow, lang))}</p>
-          <h2 class="section-title">${esc(t(meta.title, lang))}</h2>
-          <p class="section-subtitle">${esc(t(meta.subtitle, lang))}</p>
-        </header>
-
-        <div class="contact-layout">
-          <div class="bento-card contact-primary reveal">
-            <div class="contact-icon-wrap" aria-hidden="true">${icons.mail}</div>
-            <p class="contact-label">${lang === 'zh' ? '开发者联系邮箱' : 'Direct Email'}</p>
-            <a class="contact-email" href="mailto:${esc(siteConfig.primaryEmail)}">
-              ${esc(siteConfig.primaryEmail)}
-            </a>
-            <div class="contact-actions">
-              <a class="btn btn-primary" href="mailto:${esc(siteConfig.primaryEmail)}">
-                <span>${esc(t(siteConfig.ui.sendEmail, lang))}</span>
-                <span class="btn-icon">${icons.arrowUpRight}</span>
-              </a>
-              <button type="button" class="btn btn-secondary" data-action="copy-email">
-                <span class="btn-icon">${copiedEmail ? icons.check : icons.copy}</span>
-                <span>${esc(t(copiedEmail ? siteConfig.ui.copied : siteConfig.ui.copyEmail, lang))}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="social-grid">
-            ${socials
-              .map((social, idx) => {
-                const isLive = Boolean(social.href);
-                const inner = `
-                  <div class="social-top">
-                    <span class="social-icon" aria-hidden="true">${icons[social.icon]}</span>
-                    ${
-                      isLive
-                        ? `<span class="social-arrow" aria-hidden="true">${icons.arrowUpRight}</span>`
-                        : `<span class="soon-pill">${esc(t(siteConfig.ui.comingSoon, lang))}</span>`
-                    }
-                  </div>
-                  <div class="social-body">
-                    <h3 class="social-name">${esc(t(social.name, lang))}</h3>
-                    <p class="social-handle">${esc(t(social.handle, lang))}</p>
-                    <p class="social-desc">${esc(t(social.description, lang))}</p>
-                  </div>
-                `;
-                if (isLive) {
-                  return `
-                    <a
-                      class="bento-card social-card is-live reveal"
-                      style="--reveal-delay: ${idx * 45}ms;"
-                      href="${esc(social.href ?? '')}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >${inner}</a>
-                  `;
-                }
-                return `
-                  <div
-                    class="bento-card social-card is-pending reveal"
-                    style="--reveal-delay: ${idx * 45}ms;"
-                  >${inner}</div>
-                `;
-              })
-              .join('')}
-          </div>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-export function renderFooter(state: RenderState): string {
-  const { lang } = state;
-  return `
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-left">
-          <span class="footer-brand">${esc(siteConfig.brand)}</span>
-          <span class="footer-sep" aria-hidden="true">·</span>
-          <span class="footer-note">${esc(t(siteConfig.ui.footerNote, lang))}</span>
-        </div>
-        <div class="footer-right">
-          <a href="#works">${esc(t(siteConfig.nav.works, lang))}</a>
-          <a href="#support">${esc(t(siteConfig.nav.support, lang))}</a>
-          <a href="${esc(siteConfig.githubUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <span>© 2026 ${esc(siteConfig.brand)}</span>
-        </div>
-      </div>
-    </footer>
-  `;
+export function renderDetail(lang: Lang, p: Project) {
+  const zh = lang === 'zh';
+  const next = projects[(projects.indexOf(p) + 1) % projects.length];
+  const other = p.name[zh ? 'en' : 'zh'];
+  return `${header(lang, p)}
+    <main id="main" class="wrap detail">
+      <a class="back" href="${route(lang)}#works">← ${zh ? '全部作品' : 'All projects'}</a>
+      <div class="overview"><div>
+        <div class="overline">${p.status[lang]} · ${p.category[lang]}</div>
+        <h1>${esc(p.name[lang])}</h1>
+        <div class="platforms">${other !== p.name[lang] ? esc(other) + ' · ' : ''}${p.platforms.join(' · ')}</div>
+        <p>${esc(p.summary[lang])}</p>
+        ${
+          p.kind === 'app'
+            ? `<a class="btn primary" href="${p.links.appStoreUrl}">${icons.apple} ${zh ? '前往 App Store' : 'View on App Store'} ${icons.arrowUpRight}</a>`
+            : p.kind === 'open-source'
+              ? `<a class="btn primary" href="${p.repo}">${icons.github} ${zh ? '在 GitHub 查看' : 'View on GitHub'} ${icons.arrowUpRight}</a>`
+              : `<span class="dev-note">${zh ? '项目仍在开发中，尚未公开发布。' : 'In development, with no public release yet.'}</span>`
+        }
+      </div>${cover(p)}</div>
+      <section class="reading"><h2>${zh ? (p.kind === 'development' ? '设计方向' : '主要功能') : p.kind === 'development' ? 'What I’m building' : 'Highlights'}</h2>
+        <ul>${p.highlights.map((h) => `<li>${esc(h[lang])}</li>`).join('')}</ul>
+      </section>
+      ${p.kind === 'app' ? appDetails(p, lang) : ''}
+      <div class="next"><a href="${route(lang)}#works">← ${labels[lang].works}</a>
+        <a href="${route(lang, next)}">${esc(next.name[lang])} →</a></div>
+    </main>${footer(lang)}`;
 }
